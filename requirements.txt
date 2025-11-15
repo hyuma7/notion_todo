@@ -1,0 +1,28 @@
+# Notion API
+notion-client==2.2.1
+
+# OpenAI compatible API client (for DeepSeek)
+openai==1.54.4
+
+# Google Calendar API
+google-api-python-client==2.147.0
+google-auth-httplib2==0.2.0
+google-auth-oauthlib==1.2.1
+
+# Environment variables
+python-dotenv==1.0.1
+
+# Date/Time handling
+pytz==2024.2
+
+# HTTP requests
+requests==2.32.3
+
+# MCP (Model Context Protocol)
+mcp==0.9.0
+
+# Scheduling
+APScheduler==3.10.4
+
+# Logging
+colorlog==6.8.2
