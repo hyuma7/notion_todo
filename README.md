@@ -4,18 +4,22 @@
 
 ## 特徴
 
-- 毎朝7:00に自動で日次タスクページを生成
-- 週次目標（筋トレ/金稼ぎ/読書）の進捗を自動追跡
-- DeepSeek AIによる優先タスクの提案
-- Googleカレンダー連携（Phase 2で実装予定）
-- MCP (Model Context Protocol) 対応でClaude Desktopから直接操作可能
-- 完全に.envで設定を管理
+- 🌐 **Web UI（ブラウザGUI）** - モダンで使いやすいタスク管理インターフェース
+- 💬 **Slack統合** - Slackから進捗更新やタスク作成が可能
+- ⏰ 毎朝7:00に自動で日次タスクページを生成
+- 📊 週次目標（筋トレ/金稼ぎ/読書）の進捗を自動追跡
+- 🤖 DeepSeek AIによる優先タスクの提案
+- 📅 Googleカレンダー連携（Phase 2で実装予定）
+- 🔧 MCP (Model Context Protocol) 対応でClaude Desktopから直接操作可能
+- ⚙️ 完全に.envで設定を管理
 
 ## 目次
 
 - [システム要件](#システム要件)
 - [セットアップ](#セットアップ)
 - [使用方法](#使用方法)
+- [Web UI（ブラウザGUI）](#web-uiブラウザgui)
+- [Slack統合](#slack統合)
 - [MCP連携](#mcp連携)
 - [開発フェーズ](#開発フェーズ)
 - [トラブルシューティング](#トラブルシューティング)
@@ -177,6 +181,110 @@ crontab -e
 
 ---
 
+## Web UI（ブラウザGUI）
+
+ブラウザから直感的にタスク管理ができるWebインターフェースが利用できます。
+
+### Web UIの起動
+
+```bash
+python web_app.py
+```
+
+ブラウザで `http://localhost:5000` にアクセスしてください。
+
+### 主な機能
+
+#### 1. 今日のタスク生成
+- **✨ 今日のタスクページを生成**ボタンをクリック
+- Notionに今日のタスクページが自動生成されます
+- AI提案、進捗状況、未完了タスクが含まれます
+
+#### 2. 週次進捗確認・更新
+- 今週の進捗が自動的に表示されます
+  - ジム回数、プロテイン摂取、読書など9つの指標
+- 進捗を更新して**💾 進捗を保存**ボタンで即座にNotionに反映
+
+#### 3. AI提案の取得
+- **🤖 AI提案を取得**ボタンをクリック
+- DeepSeek AIが今日やるべきことを提案
+- 週次進捗と未完了タスクを分析した結果
+
+#### 4. 未完了タスク一覧
+- 自動的に未完了タスクを表示
+- カテゴリー、優先度、期限でフィルタリング
+- タスク名をクリックするとNotionページに移動
+
+#### 5. 新規タスク作成
+- フォームからタスクを作成
+- タスク名、カテゴリー、見積時間、期限、優先度を設定
+
+### 本番環境での起動（Gunicorn）
+
+```bash
+pip install gunicorn
+gunicorn -w 4 -b 0.0.0.0:5000 web_app:app
+```
+
+詳細なWeb UI使用方法は [docs/WEB_UI_GUIDE.md](docs/WEB_UI_GUIDE.md) を参照してください。
+
+---
+
+## Slack統合
+
+Slackからチャットでタスク管理や進捗更新ができます。
+
+### 基本的なセットアップ
+
+1. **Slack Appの作成**
+   - [Slack API](https://api.slack.com/apps)で新しいAppを作成
+
+2. **環境変数の設定**
+   ```bash
+   SLACK_BOT_TOKEN=xoxb-xxxxxxxxxxxxxxxxxxxxxxxxxx
+   SLACK_SIGNING_SECRET=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   SLACK_APP_TOKEN=xapp-xxxxxxxxxxxxxxxxxxxxxxxxxx
+   ```
+
+3. **Slack Botの起動**
+   ```bash
+   python slack_bot.py
+   ```
+
+   または、Web UIと統合起動：
+   ```bash
+   python web_app.py
+   ```
+
+### Slackコマンド
+
+| コマンド | 説明 | 例 |
+|---------|------|-----|
+| `こんにちは` | ヘルプを表示 | `こんにちは` |
+| `進捗` | 今週の進捗を確認 | `進捗` |
+| `タスク` | 未完了タスク一覧 | `タスク` |
+| `ジム 3` | ジム回数を更新 | `ジム 3` |
+| `プロテイン朝 5` | プロテイン朝を更新 | `プロテイン朝 5` |
+| `タスク追加 [名前]` | タスク作成 | `タスク追加 筋トレメニュー作成 筋トレ` |
+| `今日のページ` | デイリーページ生成 | `今日のページ` |
+| `AI提案` | AI提案を取得 | `AI提案` |
+
+### 使用例
+
+```
+ユーザー: ジム 3
+ボット: ✅ 進捗を更新しました！
+       ジム回数: 3
+
+ユーザー: タスク追加 読書会の準備 読書
+ボット: ✅ タスク「読書会の準備」を作成しました！
+       カテゴリー: 読書
+```
+
+詳細なSlack統合設定は [docs/WEB_UI_GUIDE.md#slack統合](docs/WEB_UI_GUIDE.md#slack統合) を参照してください。
+
+---
+
 ## MCP連携
 
 このシステムは Model Context Protocol (MCP) に対応しており、Claude DesktopやCLIから直接操作できます。
@@ -224,6 +332,8 @@ python mcp_server.py
 - [x] DeepSeek API統合・AI提案機能
 - [x] 週次進捗管理
 - [x] MCP対応
+- [x] Web UI（ブラウザGUI）
+- [x] Slack統合（チャットから予定変更）
 
 ### Phase 2（予定：11/25-12/01）
 
@@ -257,7 +367,16 @@ notion_todo/
 ├── .gitignore
 ├── requirements.txt          # Python依存関係
 ├── README.md                 # このファイル
+├── web_app.py                # Flask Web UIメインファイル
+├── slack_bot.py              # Slack統合ハンドラー
 ├── mcp_server.py             # MCPサーバー
+├── templates/
+│   └── index.html            # Web UIテンプレート
+├── static/
+│   ├── css/
+│   │   └── styles.css        # スタイルシート
+│   └── js/
+│       └── app.js            # フロントエンドJavaScript
 ├── src/
 │   ├── __init__.py
 │   ├── config.py             # 環境変数読み込み
@@ -267,7 +386,8 @@ notion_todo/
 ├── scripts/
 │   └── create_daily_page.py  # 実行スクリプト
 └── docs/
-    └── database_design.md    # データベース設計ドキュメント
+    ├── database_design.md    # データベース設計ドキュメント
+    └── WEB_UI_GUIDE.md       # Web UI使用ガイド
 ```
 
 ---
