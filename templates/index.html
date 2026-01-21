@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyuma's Weekly Tracker - タスク管理</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 Hyuma's Weekly Tracker</h1>
+            <p class="subtitle">AI搭載タスク管理システム</p>
+        </header>
+
+        <!-- Main Actions -->
+        <section class="action-section">
+            <h2>📅 今日のタスク</h2>
+            <div class="action-buttons">
+                <button id="createDailyPageBtn" class="btn btn-primary">
+                    ✨ 今日のタスクページを生成
+                </button>
+                <button id="getAiSuggestionBtn" class="btn btn-secondary">
+                    🤖 AI提案を取得
+                </button>
+            </div>
+            <div id="dailyPageResult" class="result-message"></div>
+            <div id="aiSuggestionResult" class="ai-suggestion"></div>
+        </section>
+
+        <!-- Weekly Progress -->
+        <section class="weekly-section">
+            <h2>📊 今週の進捗</h2>
+            <button id="refreshWeeklyBtn" class="btn btn-secondary">🔄 更新</button>
+
+            <div id="weeklyProgressContainer" class="weekly-progress">
+                <div class="loading">読み込み中...</div>
+            </div>
+
+            <div class="progress-update-form" id="progressUpdateForm" style="display: none;">
+                <h3>進捗を更新</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>ジム回数</label>
+                        <input type="number" id="gym_count" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>プロテイン朝</label>
+                        <input type="number" id="protein_morning" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>プロテイン夜</label>
+                        <input type="number" id="protein_night" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>朝バナナ</label>
+                        <input type="number" id="morning_banana" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>HP案件獲得</label>
+                        <input type="number" id="hp_cases" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>転職成立</label>
+                        <input type="number" id="job_placements" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>いおり紹介</label>
+                        <input type="number" id="referrals" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>カフェ読書</label>
+                        <input type="number" id="cafe_reading" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>寝る前読書</label>
+                        <input type="number" id="bedtime_reading" min="0" value="0">
+                    </div>
+                </div>
+                <button id="updateProgressBtn" class="btn btn-primary">💾 進捗を保存</button>
+            </div>
+        </section>
+
+        <!-- Incomplete Tasks -->
+        <section class="tasks-section">
+            <h2>📝 未完了タスク</h2>
+            <button id="refreshTasksBtn" class="btn btn-secondary">🔄 更新</button>
+
+            <div id="incompleteTasksContainer" class="tasks-list">
+                <div class="loading">読み込み中...</div>
+            </div>
+        </section>
+
+        <!-- Create Task Form -->
+        <section class="create-task-section">
+            <h2>➕ 新しいタスクを作成</h2>
+            <form id="createTaskForm" class="task-form">
+                <div class="form-group">
+                    <label for="taskName">タスク名 *</label>
+                    <input type="text" id="taskName" required placeholder="例: 筋トレメニューを作成">
+                </div>
+                <div class="form-group">
+                    <label for="taskCategory">カテゴリー *</label>
+                    <select id="taskCategory" required>
+                        <option value="">選択してください</option>
+                        <option value="筋トレ">筋トレ</option>
+                        <option value="金稼ぎ">金稼ぎ</option>
+                        <option value="読書">読書</option>
+                        <option value="その他">その他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskEstimatedHours">見積時間（時間）</label>
+                    <input type="number" id="taskEstimatedHours" min="0" step="0.5" placeholder="例: 2.5">
+                </div>
+                <div class="form-group">
+                    <label for="taskDeadline">期限</label>
+                    <input type="date" id="taskDeadline">
+                </div>
+                <div class="form-group">
+                    <label for="taskPriority">優先度</label>
+                    <select id="taskPriority">
+                        <option value="">選択してください</option>
+                        <option value="高">高</option>
+                        <option value="中">中</option>
+                        <option value="低">低</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">✅ タスクを作成</button>
+            </form>
+            <div id="createTaskResult" class="result-message"></div>
+        </section>
+
+        <!-- Slack Integration Info -->
+        <section class="slack-section">
+            <h2>💬 Slack統合</h2>
+            <div class="info-box">
+                <p>Slackからメッセージを送信してタスクや予定を更新できます。</p>
+                <p><strong>Webhook URL:</strong> <code id="webhookUrl">http://localhost:5000/api/slack/events</code></p>
+                <p class="note">※ Slack Appの設定で上記URLをEvent Subscriptions URLとして登録してください。</p>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>© 2026 Hyuma's Weekly Tracker | Powered by Notion API & DeepSeek AI</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
